@@ -18,34 +18,14 @@ def item_para_dict(item):
     }
 
 
-def valores_validos(opcoes):
-    return [valor for valor, texto in opcoes]
-
-
-def validar(dados, completo):
-    """Devolve uma mensagem de erro, ou None se os dados estiverem certos."""
+def erro_nos_dados(dados):
     if type(dados) is not dict:
         return "O corpo deve ser um objeto JSON."
-
-    if completo:
-        for campo in ["nome", "raridade", "tipo", "descricao", "efeito"]:
-            if campo not in dados or dados[campo] in ("", None):
-                return f"O campo {campo} é obrigatório."
-
-    for campo in ["nome", "descricao", "efeito"]:
+    for campo in ["raridade", "tipo"]:
         if campo in dados and (
-            type(dados[campo]) is not str or not dados[campo].strip()
+            type(dados[campo]) is not int or dados[campo] not in (1, 2, 3)
         ):
-            return f"O campo {campo} deve ser um texto não vazio."
-
-    if "raridade" in dados:
-        if type(dados["raridade"]) is not int or dados["raridade"] not in valores_validos(Item.raridades):
-            return "O campo raridade deve ser 1, 2 ou 3."
-
-    if "tipo" in dados:
-        if type(dados["tipo"]) is not int or dados["tipo"] not in valores_validos(Item.tipos):
-            return "O campo tipo deve ser 1, 2 ou 3."
-
+            return f"O campo {campo} deve ser 1, 2 ou 3."
     return None
 
 
@@ -54,25 +34,18 @@ def itens(request):
     if request.method == "GET":
         filtrados = Item.objects.all()
 
-        id_busca = request.GET.get("id", "").strip()
-        if id_busca:
-            if not id_busca.isdecimal() or len(id_busca) > 9:
-                return JsonResponse({"erro": "O parâmetro id é inválido."}, status=400)
-            filtrados = filtrados.filter(id=int(id_busca))
+        nome = request.GET.get("nome", "")
+        if nome:
+            filtrados = filtrados.filter(nome__icontains=nome)
 
-        for parametro in ("nome", "descricao", "efeito"):
-            valor = request.GET.get(parametro, "").strip()
+        for campo in ["id", "raridade", "tipo"]:
+            valor = request.GET.get(campo, "")
             if valor:
-                filtrados = filtrados.filter(**{parametro + "__icontains": valor})
-
-        for parametro, opcoes in (("raridade", Item.raridades), ("tipo", Item.tipos)):
-            valor = request.GET.get(parametro, "").strip()
-            if valor:
-                if not valor.isdecimal() or int(valor) not in valores_validos(opcoes):
+                if not valor.isdecimal() or len(valor) > 9:
                     return JsonResponse(
-                        {"erro": f"O parâmetro {parametro} é inválido."}, status=400
+                        {"erro": f"O parâmetro {campo} é inválido."}, status=400
                     )
-                filtrados = filtrados.filter(**{parametro: int(valor)})
+                filtrados = filtrados.filter(**{campo: int(valor)})
 
         lista = []
         for item in filtrados.order_by("nome"):
@@ -83,11 +56,17 @@ def itens(request):
         try:
             dados = json.loads(request.body)
         except json.JSONDecodeError:
-            return JsonResponse({"erro": "JSON inválido."}, status=400)
+            return JsonResponse({"erro": "JSON inválido"}, status=400)
 
-        erro = validar(dados, completo=True)
+        erro = erro_nos_dados(dados)
         if erro:
             return JsonResponse({"erro": erro}, status=400)
+
+        for campo in ["nome", "raridade", "tipo", "descricao", "efeito"]:
+            if not dados.get(campo):
+                return JsonResponse(
+                    {"erro": f"O campo {campo} é obrigatorio."}, status = 400
+                )
 
         item = Item.objects.create(
             nome=dados["nome"],
@@ -96,10 +75,9 @@ def itens(request):
             descricao=dados["descricao"],
             efeito=dados["efeito"],
         )
-        return JsonResponse(item_para_dict(item), status=201)
+        return JsonResponse(item_para_dict(item), status = 201)
 
-    return JsonResponse({"erro": "Método não permitido."}, status=405)
-
+    return JsonResponse({"erro": "Método não permitido"}, status=405)
 
 @csrf_exempt
 def item_detalhe(request, id):
@@ -117,7 +95,7 @@ def item_detalhe(request, id):
         except json.JSONDecodeError:
             return JsonResponse({"erro": "JSON inválido."}, status=400)
 
-        erro = validar(dados, completo=False)
+        erro = erro_nos_dados(dados)
         if erro:
             return JsonResponse({"erro": erro}, status=400)
 

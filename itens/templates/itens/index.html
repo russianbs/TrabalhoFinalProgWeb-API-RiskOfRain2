@@ -39,8 +39,6 @@
         <input type="text" id="filtro-nome" placeholder="Nome">
         <select id="filtro-raridade"></select>
         <select id="filtro-tipo"></select>
-        <input type="text" id="filtro-descricao" placeholder="Descrição">
-        <input type="text" id="filtro-efeito" placeholder="Efeito">
         <button type="button" id="botao-limpar">Limpar filtros</button>
     </fieldset>
 
@@ -69,8 +67,6 @@
         const filtroNome = document.getElementById("filtro-nome");
         const filtroRaridade = document.getElementById("filtro-raridade");
         const filtroTipo = document.getElementById("filtro-tipo");
-        const filtroDescricao = document.getElementById("filtro-descricao");
-        const filtroEfeito = document.getElementById("filtro-efeito");
 
         function preencherSelect(select, opcoes, textoTodos) {
             if (textoTodos) {
@@ -92,8 +88,6 @@
             if (filtroNome.value) params.set("nome", filtroNome.value);
             if (filtroRaridade.value) params.set("raridade", filtroRaridade.value);
             if (filtroTipo.value) params.set("tipo", filtroTipo.value);
-            if (filtroDescricao.value) params.set("descricao", filtroDescricao.value);
-            if (filtroEfeito.value) params.set("efeito", filtroEfeito.value);
 
             const resposta = await fetch(API + "?" + params.toString());
             const dados = await resposta.json();
@@ -132,7 +126,7 @@
             }
         }
 
-        for (const campo of [filtroId, filtroNome, filtroDescricao, filtroEfeito]) {
+        for (const campo of [filtroId, filtroNome]) {
             campo.addEventListener("input", carregarItens);
         }
         for (const campo of [filtroRaridade, filtroTipo]) {
@@ -140,7 +134,7 @@
         }
 
         document.getElementById("botao-limpar").addEventListener("click", () => {
-            for (const campo of [filtroId, filtroNome, filtroDescricao, filtroEfeito]) {
+            for (const campo of [filtroId, filtroNome]) {
                 campo.value = "";
             }
             filtroRaridade.value = "";
