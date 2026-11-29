@@ -1,0 +1,110 @@
+:root {
+    --fundo: #14161a;
+    --superficie: #1f2329;
+    --borda: #343a43;
+    --texto: #e6e8eb;
+    --destaque: #4da3ff;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 0 16px;
+    background-color: var(--fundo);
+    color: var(--texto);
+}
+
+h1, h2 {
+    color: white;
+}
+
+fieldset {
+    margin: 16px 0;
+    padding: 12px 16px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+legend {
+    padding: 0 8px;
+    color: var(--destaque);
+    font-weight: bold;
+}
+
+input, select, button {
+    padding: 6px 8px;
+    margin: 4px 0;
+    background-color: var(--fundo);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--destaque);
+}
+
+button {
+    margin-left: 6px;
+    background-color: var(--destaque);
+    color: #0b0d10;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+button[hidden] {
+    display: none;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    margin: 10px 0;
+    padding: 12px 14px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+.raridade-1 { color: white; }
+.raridade-2 { color: forestgreen; }
+.raridade-3 { color: darkred; font-weight: bold; }
+
+.item-nome {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.item-linha {
+    margin: 3px 0;
+}
+
+.item-linha strong {
+    color: var(--destaque);
+}
+
+.botoes {
+    margin-top: 10px;
+}
+
+.botoes button {
+    margin-left: 0;
+    margin-right: 6px;
+}
+
+#mensagem {
+    color: #ffd54f;
+}

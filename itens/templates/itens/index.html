@@ -1,18 +1,10 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <title>Itens de Risk of Rain 2</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; }
-        input, select { padding: 6px; margin: 4px 0; }
-        li { margin: 12px 0; }
-        button { margin-left: 6px; }
-        fieldset { margin: 16px 0; }
-        .raridade-1 { color: white; }
-        .raridade-2 { color: green; }
-        .raridade-3 { color: darkred; font-weight: bold; }
-        #mensagem { color: yellow; }
+    <link rel="stylesheet" href="{% static 'itens/estilo.css' %}">
     </style>
 </head>
 <body>
@@ -82,6 +74,15 @@
         preencherSelect(filtroRaridade, RARIDADES, "Todas as raridades");
         preencherSelect(filtroTipo, TIPOS, "Todos os tipos");
 
+        function linha(rotulo, valor) {
+            const div = document.createElement("div");
+            div.className = "item-linha";
+            const negrito = document.createElement("strong");
+            negrito.textContent = rotulo + ": ";
+            div.append(negrito, valor);
+            return div;
+        }
+
         async function carregarItens() {
             const params = new URLSearchParams();
             if (filtroId.value) params.set("id", filtroId.value);
@@ -106,24 +107,36 @@
             }
 
             for (const item of dados.itens) {
-                const li = document.createElement("li");
-                li.textContent = "#" + item.id + " " + item.nome
-                    + " [" + RARIDADES[item.raridade] + " / " + TIPOS[item.tipo] + "]"
-                    + " - " + item.descricao
-                    + " | Efeito: " + item.efeito;
-                li.className = "raridade-" + item.raridade;
+                            const li = document.createElement("li");
 
-                const botaoEditar = document.createElement("button");
-                botaoEditar.textContent = "Editar";
-                botaoEditar.onclick = () => iniciarEdicao(item);
+                            const titulo = document.createElement("div");
+                            titulo.className = "item-nome raridade-" + item.raridade;
+                            titulo.textContent = item.nome;
 
-                const botaoExcluir = document.createElement("button");
-                botaoExcluir.textContent = "Excluir";
-                botaoExcluir.onclick = () => excluirItem(item.id);
+                            const botoes = document.createElement("div");
+                            botoes.className = "botoes";
 
-                li.append(botaoEditar, botaoExcluir);
-                lista.appendChild(li);
-            }
+                            const botaoEditar = document.createElement("button");
+                            botaoEditar.textContent = "Editar";
+                            botaoEditar.onclick = () => iniciarEdicao(item);
+
+                            const botaoExcluir = document.createElement("button");
+                            botaoExcluir.textContent = "Excluir";
+                            botaoExcluir.onclick = () => excluirItem(item.id);
+
+                            botoes.append(botaoEditar, botaoExcluir);
+
+                            li.append(
+                                titulo,
+                                linha("Raridade", RARIDADES[item.raridade]),
+                                linha("Tipo", TIPOS[item.tipo]),
+                                linha("Descrição", item.descricao),
+                                linha("Efeito", item.efeito),
+                                linha("ID", String(item.id)),
+                                botoes
+                            );
+                            lista.appendChild(li);
+                        }
         }
 
         for (const campo of [filtroId, filtroNome]) {
