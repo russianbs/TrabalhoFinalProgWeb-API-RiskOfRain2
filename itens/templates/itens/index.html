@@ -4,89 +4,198 @@
     <meta charset="UTF-8">
     <title>Itens de Risk of Rain 2</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 700px;
-            margin: 30px auto;
-        }
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; }
         input, select { padding: 6px; margin: 4px 0; }
         li { margin: 12px 0; }
         button { margin-left: 6px; }
-        .raridade-1 { color: black; }
+        fieldset { margin: 16px 0; }
+        .raridade-1 { color: white; }
         .raridade-2 { color: green; }
-        .raridade-3 { color: darkorange; font-weight: bold; }
-        #mensagem { color: darkred; }
+        .raridade-3 { color: darkred; font-weight: bold; }
+        #mensagem { color: yellow; }
     </style>
 </head>
 <body>
     <h1>Itens de Risk of Rain 2</h1>
 
-    <h2>Cadastrar item</h2>
-    <form id="formulario">
-        <input type="text" id="nome" placeholder="Nome">
-        <select id="raridade">
-            <option value="1">Comum</option>
-            <option value="2">Incomum</option>
-            <option value="3">Lendário</option>
-        </select>
-        <input type="text" id="descricao" placeholder="Descrição">
-        <input type="text" id="efeito" placeholder="Efeito">
-        <button type="submit">Cadastrar</button>
-    </form>
-    <p id="mensagem"></p>
+    <fieldset>
+        <legend id="titulo-form">Cadastrar item</legend>
+        <form id="formulario">
+            <input type="hidden" id="item-id">
+            <input type="text" id="nome" placeholder="Nome">
+            <select id="raridade"></select>
+            <select id="tipo"></select>
+            <input type="text" id="descricao" placeholder="Descrição">
+            <input type="text" id="efeito" placeholder="Efeito">
+            <button type="submit" id="botao-salvar">Cadastrar</button>
+            <button type="button" id="botao-cancelar" hidden>Cancelar edição</button>
+        </form>
+        <p id="mensagem"></p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Filtrar</legend>
+        <input type="number" id="filtro-id" placeholder="ID" min="1">
+        <input type="text" id="filtro-nome" placeholder="Nome">
+        <select id="filtro-raridade"></select>
+        <select id="filtro-tipo"></select>
+        <input type="text" id="filtro-descricao" placeholder="Descrição">
+        <input type="text" id="filtro-efeito" placeholder="Efeito">
+        <button type="button" id="botao-limpar">Limpar filtros</button>
+    </fieldset>
 
     <h2>Itens</h2>
     <ul id="lista"></ul>
 
     <script>
         const API = "/api/itens/";
-        const NOMES_RARIDADE = { 1: "Comum", 2: "Incomum", 3: "Lendário" };
+        const RARIDADES = { 1: "Comum", 2: "Incomum", 3: "Lendário" };
+        const TIPOS = { 1: "Dano", 2: "Cura", 3: "Utilidade" };
+
         const lista = document.getElementById("lista");
         const formulario = document.getElementById("formulario");
         const mensagem = document.getElementById("mensagem");
+        const tituloForm = document.getElementById("titulo-form");
+        const botaoSalvar = document.getElementById("botao-salvar");
+        const botaoCancelar = document.getElementById("botao-cancelar");
+        const campoId = document.getElementById("item-id");
+        const campoNome = document.getElementById("nome");
+        const campoRaridade = document.getElementById("raridade");
+        const campoTipo = document.getElementById("tipo");
+        const campoDescricao = document.getElementById("descricao");
+        const campoEfeito = document.getElementById("efeito");
+
+        const filtroId = document.getElementById("filtro-id");
+        const filtroNome = document.getElementById("filtro-nome");
+        const filtroRaridade = document.getElementById("filtro-raridade");
+        const filtroTipo = document.getElementById("filtro-tipo");
+        const filtroDescricao = document.getElementById("filtro-descricao");
+        const filtroEfeito = document.getElementById("filtro-efeito");
+
+        function preencherSelect(select, opcoes, textoTodos) {
+            if (textoTodos) {
+                select.append(new Option(textoTodos, ""));
+            }
+            for (const [valor, texto] of Object.entries(opcoes)) {
+                select.append(new Option(texto, valor));
+            }
+        }
+
+        preencherSelect(campoRaridade, RARIDADES);
+        preencherSelect(campoTipo, TIPOS);
+        preencherSelect(filtroRaridade, RARIDADES, "Todas as raridades");
+        preencherSelect(filtroTipo, TIPOS, "Todos os tipos");
 
         async function carregarItens() {
-            const resposta = await fetch(API);
+            const params = new URLSearchParams();
+            if (filtroId.value) params.set("id", filtroId.value);
+            if (filtroNome.value) params.set("nome", filtroNome.value);
+            if (filtroRaridade.value) params.set("raridade", filtroRaridade.value);
+            if (filtroTipo.value) params.set("tipo", filtroTipo.value);
+            if (filtroDescricao.value) params.set("descricao", filtroDescricao.value);
+            if (filtroEfeito.value) params.set("efeito", filtroEfeito.value);
+
+            const resposta = await fetch(API + "?" + params.toString());
             const dados = await resposta.json();
+            if (!resposta.ok) {
+                mensagem.textContent = dados.erro;
+                return;
+            }
+            mensagem.textContent = "";
             lista.innerHTML = "";
+
+            if (dados.itens.length === 0) {
+                const vazio = document.createElement("li");
+                vazio.textContent = "Nenhum item encontrado.";
+                lista.appendChild(vazio);
+                return;
+            }
 
             for (const item of dados.itens) {
                 const li = document.createElement("li");
-                li.textContent = item.nome
-                    + " [" + (NOMES_RARIDADE[item.raridade] || item.raridade) + "]"
+                li.textContent = "#" + item.id + " " + item.nome
+                    + " [" + RARIDADES[item.raridade] + " / " + TIPOS[item.tipo] + "]"
                     + " - " + item.descricao
                     + " | Efeito: " + item.efeito;
                 li.className = "raridade-" + item.raridade;
 
-                const botaoRaridade = document.createElement("button");
-                botaoRaridade.textContent = "Mudar raridade";
-                botaoRaridade.onclick = () => alterarRaridade(item);
+                const botaoEditar = document.createElement("button");
+                botaoEditar.textContent = "Editar";
+                botaoEditar.onclick = () => iniciarEdicao(item);
 
                 const botaoExcluir = document.createElement("button");
                 botaoExcluir.textContent = "Excluir";
                 botaoExcluir.onclick = () => excluirItem(item.id);
 
-                li.append(botaoRaridade, botaoExcluir);
+                li.append(botaoEditar, botaoExcluir);
                 lista.appendChild(li);
             }
         }
 
+        for (const campo of [filtroId, filtroNome, filtroDescricao, filtroEfeito]) {
+            campo.addEventListener("input", carregarItens);
+        }
+        for (const campo of [filtroRaridade, filtroTipo]) {
+            campo.addEventListener("change", carregarItens);
+        }
+
+        document.getElementById("botao-limpar").addEventListener("click", () => {
+            for (const campo of [filtroId, filtroNome, filtroDescricao, filtroEfeito]) {
+                campo.value = "";
+            }
+            filtroRaridade.value = "";
+            filtroTipo.value = "";
+            carregarItens();
+        });
+
+        function sairDaEdicao() {
+            formulario.reset();
+            campoId.value = "";
+            tituloForm.textContent = "Cadastrar item";
+            botaoSalvar.textContent = "Cadastrar";
+            botaoCancelar.hidden = true;
+        }
+
+        function iniciarEdicao(item) {
+            campoId.value = item.id;
+            campoNome.value = item.nome;
+            campoRaridade.value = item.raridade;
+            campoTipo.value = item.tipo;
+            campoDescricao.value = item.descricao;
+            campoEfeito.value = item.efeito;
+            tituloForm.textContent = "Editar item #" + item.id;
+            botaoSalvar.textContent = "Salvar alterações";
+            botaoCancelar.hidden = false;
+            mensagem.textContent = "";
+            window.scrollTo(0, 0);
+        }
+
+        botaoCancelar.addEventListener("click", () => {
+            sairDaEdicao();
+            mensagem.textContent = "";
+        });
+
         formulario.addEventListener("submit", async (evento) => {
             evento.preventDefault();
-            const novoItem = {
-                nome: document.getElementById("nome").value,
-                raridade: Number(document.getElementById("raridade").value),
-                descricao: document.getElementById("descricao").value,
-                efeito: document.getElementById("efeito").value,
+            const dadosItem = {
+                nome: campoNome.value,
+                raridade: Number(campoRaridade.value),
+                tipo: Number(campoTipo.value),
+                descricao: campoDescricao.value,
+                efeito: campoEfeito.value,
             };
-            const resposta = await fetch(API, {
-                method: "POST",
+
+            const editando = campoId.value !== "";
+            const url = editando ? API + campoId.value + "/" : API;
+            const resposta = await fetch(url, {
+                method: editando ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(novoItem),
+                body: JSON.stringify(dadosItem),
             });
-            if (resposta.status === 201) {
+
+            if (resposta.status === (editando ? 200 : 201)) {
                 mensagem.textContent = "";
-                formulario.reset();
+                sairDaEdicao();
                 carregarItens();
             } else {
                 const dados = await resposta.json();
@@ -94,21 +203,14 @@
             }
         });
 
-        async function alterarRaridade(item) {
-            const novaRaridade = (item.raridade % 3) + 1;
-            await fetch(API + item.id + "/", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ raridade: novaRaridade }),
-            });
-            carregarItens();
-        }
-
         async function excluirItem(id) {
             if (!confirm("Excluir este item?")) {
                 return;
             }
             await fetch(API + id + "/", { method: "DELETE" });
+            if (campoId.value === String(id)) {
+                sairDaEdicao();
+            }
             carregarItens();
         }
 
