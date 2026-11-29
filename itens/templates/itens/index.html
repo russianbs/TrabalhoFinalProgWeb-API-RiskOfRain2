@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Itens de Risk of Rain 2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+        }
+        input, select { padding: 6px; margin: 4px 0; }
+        li { margin: 12px 0; }
+        button { margin-left: 6px; }
+        .raridade-1 { color: black; }
+        .raridade-2 { color: green; }
+        .raridade-3 { color: darkorange; font-weight: bold; }
+        #mensagem { color: darkred; }
+    </style>
+</head>
+<body>
+    <h1>Itens de Risk of Rain 2</h1>
+
+    <h2>Cadastrar item</h2>
+    <form id="formulario">
+        <input type="text" id="nome" placeholder="Nome">
+        <select id="raridade">
+            <option value="1">Comum</option>
+            <option value="2">Incomum</option>
+            <option value="3">Lendário</option>
+        </select>
+        <input type="text" id="descricao" placeholder="Descrição">
+        <input type="text" id="efeito" placeholder="Efeito">
+        <button type="submit">Cadastrar</button>
+    </form>
+    <p id="mensagem"></p>
+
+    <h2>Itens</h2>
+    <ul id="lista"></ul>
+
+    <script>
+        const API = "/api/itens/";
+        const NOMES_RARIDADE = { 1: "Comum", 2: "Incomum", 3: "Lendário" };
+        const lista = document.getElementById("lista");
+        const formulario = document.getElementById("formulario");
+        const mensagem = document.getElementById("mensagem");
+
+        async function carregarItens() {
+            const resposta = await fetch(API);
+            const dados = await resposta.json();
+            lista.innerHTML = "";
+
+            for (const item of dados.itens) {
+                const li = document.createElement("li");
+                li.textContent = item.nome
+                    + " [" + (NOMES_RARIDADE[item.raridade] || item.raridade) + "]"
+                    + " - " + item.descricao
+                    + " | Efeito: " + item.efeito;
+                li.className = "raridade-" + item.raridade;
+
+                const botaoRaridade = document.createElement("button");
+                botaoRaridade.textContent = "Mudar raridade";
+                botaoRaridade.onclick = () => alterarRaridade(item);
+
+                const botaoExcluir = document.createElement("button");
+                botaoExcluir.textContent = "Excluir";
+                botaoExcluir.onclick = () => excluirItem(item.id);
+
+                li.append(botaoRaridade, botaoExcluir);
+                lista.appendChild(li);
+            }
+        }
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+            const novoItem = {
+                nome: document.getElementById("nome").value,
+                raridade: Number(document.getElementById("raridade").value),
+                descricao: document.getElementById("descricao").value,
+                efeito: document.getElementById("efeito").value,
+            };
+            const resposta = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(novoItem),
+            });
+            if (resposta.status === 201) {
+                mensagem.textContent = "";
+                formulario.reset();
+                carregarItens();
+            } else {
+                const dados = await resposta.json();
+                mensagem.textContent = dados.erro;
+            }
+        });
+
+        async function alterarRaridade(item) {
+            const novaRaridade = (item.raridade % 3) + 1;
+            await fetch(API + item.id + "/", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ raridade: novaRaridade }),
+            });
+            carregarItens();
+        }
+
+        async function excluirItem(id) {
+            if (!confirm("Excluir este item?")) {
+                return;
+            }
+            await fetch(API + id + "/", { method: "DELETE" });
+            carregarItens();
+        }
+
+        carregarItens();
+    </script>
+</body>
+</html>
