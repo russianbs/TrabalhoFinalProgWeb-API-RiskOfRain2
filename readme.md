@@ -13,7 +13,7 @@ O cadastro é para os itens das três raridades bases do jogo que serão explica
 
 Cada item tem cinco campos: nome, raridade, tipo, descrição e efeito.
 
-Todos os dados e textos cadastrados no banco de teste/exemplo foram tirados da Wiki do jogo: https://riskofrain2.wiki.gg/wiki/Items
+Todos os dados e textos cadastrados no banco de teste/exemplo foram tirados da Wiki do jogo: https://riskofrain2.wiki.gg/wiki/Items. Cadastrei somente 9 itens das dezenas distribuídos entre Comum, Incomum e Lendário.
 
 ### Raridades
 
