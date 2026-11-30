@@ -1,6 +1,6 @@
 # API de Itens de Risk of Rain 2
 
-API feita com Django e  consultar **itens** do
+API feita com Django para cadastrar e consultar **itens** do
 jogo Risk of Rain 2, com nome, raridade, tipo, descrição e efeito.
 
 ## Sobre o tema
